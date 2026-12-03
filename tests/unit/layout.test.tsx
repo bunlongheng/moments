@@ -35,7 +35,7 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        const [firstChild] = body.props.children;
+        const [firstChild] = body.props.children as unknown[];
         expect(firstChild).toBe("CONTENT");
     });
 
