@@ -92,7 +92,12 @@ test.describe("Upload page", () => {
             return false;
         });
         await expect(page.getByText("Drop photos here")).toBeVisible();
-        await page.evaluate(() => document.dispatchEvent(new Event("dragleave", { bubbles: true })));
+        // Drain the counter (may be > 1 if dragenter was dispatched multiple times
+        // before React re-rendered) by repeating dragleave until the overlay hides.
+        await page.waitForFunction(() => {
+            document.dispatchEvent(new Event("dragleave", { bubbles: true }));
+            return !document.body.textContent?.includes("Drop photos here");
+        });
         await expect(page.getByText("Drop photos here")).toBeHidden();
     });
 
