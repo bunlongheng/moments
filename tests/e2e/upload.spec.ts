@@ -83,11 +83,16 @@ test.describe("Upload page", () => {
     test("shows and hides the drag overlay", async ({ page }) => {
         await page.goto("/upload");
         await expect(page.getByRole("button", { name: "+ Add Photos" })).toBeVisible();
-        // useEffect attaches drag listeners asynchronously after render; retry the dispatch
-        // until the overlay appears. Check first so we never dispatch a second time once
-        // the overlay is already visible (which would over-increment the drag counter).
+        // Throttle dispatches to one per 300ms so React always commits the previous
+        // state update (dragCounter++) before the next dispatch. Without the gate the
+        // poller can dispatch multiple dragenter events before React re-renders,
+        // leaving dragCounter > 1 so one dragleave never hides the overlay.
         await page.waitForFunction(() => {
             if (document.body.textContent?.includes("Drop photos here")) return true;
+            const w = window as Window & { __lastDragEnter?: number };
+            const ts = w.__lastDragEnter ?? 0;
+            if (Date.now() - ts < 300) return false;
+            w.__lastDragEnter = Date.now();
             document.dispatchEvent(new Event("dragenter", { bubbles: true }));
             return false;
         });
