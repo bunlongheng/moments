@@ -89,9 +89,10 @@ test.describe("Upload page", () => {
         // leaving dragCounter > 1 so one dragleave never hides the overlay.
         await page.waitForFunction(() => {
             if (document.body.textContent?.includes("Drop photos here")) return true;
-            const ts = (window as any).__lastDragEnter || 0;
+            const w = window as Window & { __lastDragEnter?: number };
+            const ts = w.__lastDragEnter ?? 0;
             if (Date.now() - ts < 300) return false;
-            (window as any).__lastDragEnter = Date.now();
+            w.__lastDragEnter = Date.now();
             document.dispatchEvent(new Event("dragenter", { bubbles: true }));
             return false;
         });
