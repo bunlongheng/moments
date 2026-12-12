@@ -43,7 +43,7 @@ describe("RootLayout structure", () => {
 
     it("renders SwRegister inside the body for PWA service worker", () => {
         const body = tree().props.children;
-        const bodyChildren = body.props.children;
+        const bodyChildren = body.props.children as unknown[];
         expect(Array.isArray(bodyChildren)).toBe(true);
         expect(bodyChildren).toHaveLength(2);
         expect((bodyChildren[1] as ReactElement).type).toBeDefined();
