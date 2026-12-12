@@ -35,7 +35,18 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        expect(body.props.children).toBe("CONTENT");
+        const bodyChildren = body.props.children;
+        // body now renders [children, <SwRegister />]
+        const content = Array.isArray(bodyChildren) ? bodyChildren[0] : bodyChildren;
+        expect(content).toBe("CONTENT");
+    });
+
+    it("renders SwRegister inside the body for PWA service worker", () => {
+        const body = tree().props.children;
+        const bodyChildren = body.props.children;
+        expect(Array.isArray(bodyChildren)).toBe(true);
+        expect(bodyChildren).toHaveLength(2);
+        expect((bodyChildren[1] as ReactElement).type).toBeDefined();
     });
 
     it("gives the body a black background", () => {
