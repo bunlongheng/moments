@@ -35,7 +35,15 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        expect(body.props.children).toBe("CONTENT");
+        const kids = ([] as unknown[]).concat(body.props.children);
+        expect(kids[0]).toBe("CONTENT");
+    });
+
+    it("registers the service worker after the children", () => {
+        const body = tree().props.children;
+        const kids = ([] as unknown[]).concat(body.props.children) as ReactElement[];
+        expect(kids).toHaveLength(2);
+        expect(typeof kids[1].type).toBe("function");
     });
 
     it("gives the body a black background", () => {
