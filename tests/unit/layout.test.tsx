@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import type { ReactElement } from "react";
 import RootLayout, { metadata } from "@/app/layout";
+import SwRegister from "@/app/sw-register";
 
 describe("RootLayout metadata", () => {
     it("sets the page title to Moments", () => {
@@ -35,7 +36,14 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        expect(body.props.children).toBe("CONTENT");
+        const kids = body.props.children as unknown[];
+        expect(kids[0]).toBe("CONTENT");
+    });
+
+    it("mounts the service worker registrar after the children", () => {
+        const body = tree().props.children;
+        const kids = body.props.children as ReactElement[];
+        expect((kids[1] as ReactElement).type).toBe(SwRegister);
     });
 
     it("gives the body a black background", () => {
