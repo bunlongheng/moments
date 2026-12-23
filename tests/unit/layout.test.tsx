@@ -35,7 +35,9 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        expect(body.props.children).toBe("CONTENT");
+        const kids = body.props.children as unknown[];
+        expect(Array.isArray(kids)).toBe(true);
+        expect(kids[0]).toBe("CONTENT");
     });
 
     it("gives the body a black background", () => {

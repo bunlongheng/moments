@@ -92,8 +92,14 @@ test.describe("Upload page", () => {
             return false;
         });
         await expect(page.getByText("Drop photos here")).toBeVisible();
-        await page.evaluate(() => document.dispatchEvent(new Event("dragleave", { bubbles: true })));
-        await expect(page.getByText("Drop photos here")).toBeHidden();
+        // The poll above may have fired several dragenter events before React re-rendered,
+        // so the drag counter can be > 1. Dispatch dragleave until the counter drains.
+        await expect
+            .poll(async () => {
+                await page.evaluate(() => document.dispatchEvent(new Event("dragleave", { bubbles: true })));
+                return page.getByText("Drop photos here").isVisible();
+            })
+            .toBe(false);
     });
 
     test("live preview reflects an uploaded photo", async ({ page }) => {
