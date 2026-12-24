@@ -83,16 +83,21 @@ test.describe("Upload page", () => {
     test("shows and hides the drag overlay", async ({ page }) => {
         await page.goto("/upload");
         await expect(page.getByRole("button", { name: "+ Add Photos" })).toBeVisible();
-        // useEffect attaches drag listeners asynchronously after render; retry the dispatch
-        // until the overlay appears. Check first so we never dispatch a second time once
-        // the overlay is already visible (which would over-increment the drag counter).
+        // Listeners attach asynchronously after hydration, and the overlay render can lag the
+        // dispatch, so several dragenters may land before it appears. Count them and send the
+        // same number of dragleaves so the app's drag counter returns to zero.
+        await page.evaluate(() => { (window as unknown as { __enters: number }).__enters = 0; });
         await page.waitForFunction(() => {
             if (document.body.textContent?.includes("Drop photos here")) return true;
             document.dispatchEvent(new Event("dragenter", { bubbles: true }));
+            (window as unknown as { __enters: number }).__enters++;
             return false;
         });
         await expect(page.getByText("Drop photos here")).toBeVisible();
-        await page.evaluate(() => document.dispatchEvent(new Event("dragleave", { bubbles: true })));
+        await page.evaluate(() => {
+            const n = (window as unknown as { __enters: number }).__enters;
+            for (let i = 0; i < n; i++) document.dispatchEvent(new Event("dragleave", { bubbles: true }));
+        });
         await expect(page.getByText("Drop photos here")).toBeHidden();
     });
 
