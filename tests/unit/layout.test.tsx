@@ -35,7 +35,15 @@ describe("RootLayout structure", () => {
 
     it("passes children through to the body", () => {
         const body = tree().props.children;
-        expect(body.props.children).toBe("CONTENT");
+        const kids = [body.props.children].flat();
+        expect(kids[0]).toBe("CONTENT");
+    });
+
+    it("mounts the service worker registrar after the children", () => {
+        const body = tree().props.children;
+        const kids = [body.props.children].flat() as ReactElement[];
+        expect(kids).toHaveLength(2);
+        expect((kids[1].type as { name?: string }).name).toBe("SwRegister");
     });
 
     it("gives the body a black background", () => {
